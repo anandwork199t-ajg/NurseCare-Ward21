@@ -244,7 +244,7 @@ def beds():
      disabled=c.all('SELECT * FROM beds WHERE enabled=0 ORDER BY id');n=min(diff,len(disabled))
      for b in disabled[:n]:c.execute('UPDATE beds SET enabled=1 WHERE id=?',(b['id'],))
      for _ in range(diff-n):
-      k=c.one('SELECT COALESCE(MAX(id),0) n FROM beds')['n']+1;c.insert('INSERT INTO beds(code,enabled) VALUES(?,1)',(f'W21-{k:03d}',))
+      k=c.one('SELECT COALESCE(MAX(id),0) n FROM beds')['n']+1;c.insert('INSERT INTO beds(code,enabled) VALUES(?,1)',(f'W22-{k:03d}',))
     audit(c,'bed_count',target);return good('Bed count updated.','beds')
    bid=f.get('bed_id') or None
    if act in ('admit','move') and bid and (not c.one('SELECT id FROM beds WHERE id=? AND enabled=1',(bid,)) or c.one('SELECT id FROM patients WHERE bed_id=? AND active=1',(bid,))):return bad('Bed is unavailable.','beds')
@@ -333,6 +333,6 @@ init()
 with DB() as c:
  if not c.one('SELECT id FROM users LIMIT 1'):
   for n,e,u,r in [('Ward Head','HEAD001','head','head'),('Senior Nurse Demo','SN001','senior','senior'),('Nurse Demo','N001','nurse','nurse')]:c.insert('INSERT INTO users(name,employee_id,username,phone,password,role,active) VALUES(?,?,?,?,?,?,1)',(n,e,u,'',hashpw('Demo123!'),r))
-  for i in range(1,13):c.insert('INSERT INTO beds(code,enabled) VALUES(?,1)',(f'W21-{i:03d}',))
+  for i in range(1,13):c.insert('INSERT INTO beds(code,enabled) VALUES(?,1)',(f'W22-{i:03d}',))
 if __name__=='__main__':
  threading.Thread(target=scheduler,daemon=True).start();app.run(host=os.getenv('HOST','127.0.0.1'),port=int(os.getenv('PORT','5000')),debug=False)
